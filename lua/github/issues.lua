@@ -39,13 +39,13 @@ local function card(issue, repository)
   for _, assignee in ipairs(issue.assignees) do
     details[#details + 1] = "@" .. assignee.login
   end
-  local items = headings.wrap(details)
+  local items = headings.wrap(details, headings.CARD_COLUMNS)
   table.insert(items, 1, { type = "text", text = issue.title })
   return { type = "card", items = items }
 end
 
 local function render(issues, repository, max)
-  local items = headings.wrap({ repository })
+  local items = headings.wrap({ repository }, headings.SECTION_COLUMNS)
   for i = 1, math.min(#issues, max) do
     items[#items + 1] = card(issues[i], repository)
   end

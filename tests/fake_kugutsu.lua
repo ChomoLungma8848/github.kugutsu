@@ -21,12 +21,15 @@ local function check_items(items, path, in_card)
       assert(type(item[key]) == expected, string.format("%s.%s must be a %s", p, key, expected))
     end
     if item.type == "heading" then
-      -- Kugutsu does not wrap headings: about 30 columns fit in a card, the rest is cut off
+      -- Kugutsu does not wrap headings: about 30 columns fit in a card and 34 outside,
+      -- the rest is cut off.
+      -- Capitals and other wide letters take 1.5 columns, CJK characters 2
       local columns = 0
       for _, code in utf8.codes(item.text) do
-        columns = columns + (code >= 0x2E80 and 2 or 1)
+        local wide = code < 0x80 and string.char(code):find("[A-Zmw@%%]")
+        columns = columns + (code >= 0x2E80 and 2 or wide and 1.5 or 1)
       end
-      assert(columns <= 30, p .. ".text is cut off: " .. item.text)
+      assert(columns <= (in_card and 30 or 34), p .. ".text is cut off: " .. item.text)
     elseif item.type == "card" then
       assert(not in_card, p .. ": a card cannot be inside a card")
       check_items(item.items, p .. ".items", true)

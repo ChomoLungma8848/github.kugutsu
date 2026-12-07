@@ -152,8 +152,8 @@ test("splits headings that are wider than the sidebar, which does not wrap them"
   eq(
     shown(),
     table.concat({
-      "# me/" .. ("n"):rep(27),
-      "# " .. ("n"):rep(13),
+      "# me/" .. ("n"):rep(30),
+      "# " .. ("n"):rep(10),
       "-",
       "  Long",
       "  # #1",
@@ -164,6 +164,37 @@ test("splits headings that are wider than the sidebar, which does not wrap them"
       "  # #2",
       "  # " .. ("あ"):rep(15),
       "  # あ",
+    }, "\n")
+  )
+end)
+
+test("a repository name has more room than the headings in a card", function()
+  start()
+  fake.succeed(repo("ChomoLungma8848", "github.kugutsu"))
+  fake.succeed({})
+  eq(shown(), "# ChomoLungma8848/github.kugutsu\nNo open issues")
+end)
+
+test("splits headings of wide letters earlier", function()
+  start()
+  answer({
+    issue(1, "Wide", { labels = { { name = ("W"):rep(25) } } }),
+    issue(2, "Mixed", { labels = { { name = ("mw@%"):rep(6) } } }),
+  })
+  eq(
+    shown(),
+    table.concat({
+      "# me/app",
+      "-",
+      "  Wide",
+      "  # #1",
+      "  # " .. ("W"):rep(20),
+      "  # WWWWW",
+      "-",
+      "  Mixed",
+      "  # #2",
+      "  # " .. ("mw@%"):rep(5),
+      "  # mw@%",
     }, "\n")
   )
 end)
